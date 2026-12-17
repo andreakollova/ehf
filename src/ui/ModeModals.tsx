@@ -111,7 +111,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-xl bg-white/5 border border-white/10 p-4 space-y-3">
+          <div className="rounded-xl surface-card p-4 space-y-3">
             <div className="flex items-center gap-3">
               <TeamCrest team={homeTeam} size={42} />
               <div className="flex-1">
@@ -119,7 +119,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
                 <select
                   value={qmHome}
                   onChange={(e) => setQmHome(e.target.value)}
-                  className="mt-1 w-full rounded-lg bg-[#0B0D12] border border-white/15 px-3 py-2 text-sm font-semibold text-white"
+                  className="mt-1 w-full rounded-lg bg-[#0B0D12] border-transparent bg-white/[0.04] px-3 py-2 text-sm font-semibold text-white"
                 >
                   {ALL_TEAMS.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -134,7 +134,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl bg-white/5 border border-white/10 p-4 space-y-3">
+          <div className="rounded-xl surface-card p-4 space-y-3">
             <div className="flex items-center gap-3">
               <TeamCrest team={awayTeam} size={42} />
               <div className="flex-1">
@@ -142,7 +142,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
                 <select
                   value={qmAway}
                   onChange={(e) => setQmAway(e.target.value)}
-                  className="mt-1 w-full rounded-lg bg-[#0B0D12] border border-white/15 px-3 py-2 text-sm font-semibold text-white"
+                  className="mt-1 w-full rounded-lg bg-[#0B0D12] border-transparent bg-white/[0.04] px-3 py-2 text-sm font-semibold text-white"
                 >
                   {ALL_TEAMS.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -164,7 +164,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
             <select
               value={qmStadium}
               onChange={(e) => setQmStadium(e.target.value as StadiumId)}
-              className="mt-1 w-full rounded-lg bg-[#0B0D12] border border-white/15 px-2.5 py-2 text-xs text-white"
+              className="mt-1 w-full rounded-lg bg-[#0B0D12] border-transparent bg-white/[0.04] px-2.5 py-2 text-xs text-white"
             >
               <option value="olympic_final">Olympic Final Bowl</option>
               <option value="neon_arena">Neon Night Arena</option>
@@ -177,7 +177,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
             <select
               value={qmTurf}
               onChange={(e) => setQmTurf(e.target.value as TurfVariant)}
-              className="mt-1 w-full rounded-lg bg-[#0B0D12] border border-white/15 px-2.5 py-2 text-xs text-white"
+              className="mt-1 w-full rounded-lg bg-[#0B0D12] border-transparent bg-white/[0.04] px-2.5 py-2 text-xs text-white"
             >
               <option value="blue">Olympic Blue</option>
               <option value="green">Classic Green</option>
@@ -189,7 +189,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
             <select
               value={qmWeather}
               onChange={(e) => setQmWeather(e.target.value as WeatherMode)}
-              className="mt-1 w-full rounded-lg bg-[#0B0D12] border border-white/15 px-2.5 py-2 text-xs text-white"
+              className="mt-1 w-full rounded-lg bg-[#0B0D12] border-transparent bg-white/[0.04] px-2.5 py-2 text-xs text-white"
             >
               <option value="night">Floodlit Night</option>
               <option value="day">Crisp Daylight</option>
@@ -206,7 +206,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
                 setQmRules(r as RuleSetId);
                 setQmDiff(d as DifficultyLevel);
               }}
-              className="mt-1 w-full rounded-lg bg-[#0B0D12] border border-white/15 px-2.5 py-2 text-xs text-white"
+              className="mt-1 w-full rounded-lg bg-[#0B0D12] border-transparent bg-white/[0.04] px-2.5 py-2 text-xs text-white"
             >
               <option value="simulation:Rookie">FIH Sim · Rookie</option>
               <option value="simulation:Pro">FIH Sim · Pro</option>
@@ -290,7 +290,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
         </div>
 
         {/* Comic Panel Story Beat */}
-        <div className="rounded-xl bg-white/5 border border-white/15 p-4 space-y-2">
+        <div className="rounded-xl bg-white/5 border-transparent bg-white/[0.04] p-4 space-y-2">
           <div className="flex items-center justify-between">
             <span className="font-display text-xl font-bold text-[#3DFFB8]">CHAPTER {chapter.id}: {chapter.title.toUpperCase()}</span>
             <span className="text-xs text-slate-400">{chapter.speaker} · {chapter.role}</span>
@@ -301,7 +301,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
 
         {/* Player Customizer + Skill Tree */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-xl bg-white/5 border border-white/10 p-4 space-y-3">
+          <div className="rounded-xl surface-card p-4 space-y-3">
             <div className="text-xs font-bold text-slate-300">PLAYER IDENTITY & STICK</div>
             <div className="grid grid-cols-2 gap-2">
               <input
@@ -310,7 +310,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
                   onUpdateProgression({ ...progression, risePlayer: { ...rp, firstName: e.target.value } })
                 }
                 placeholder="First Name"
-                className="rounded-lg bg-[#0B0D12] border border-white/15 px-3 py-1.5 text-xs text-white"
+                className="rounded-lg bg-[#0B0D12] border-transparent bg-white/[0.04] px-3 py-1.5 text-xs text-white"
               />
               <input
                 value={rp.lastName}
@@ -318,7 +318,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
                   onUpdateProgression({ ...progression, risePlayer: { ...rp, lastName: e.target.value } })
                 }
                 placeholder="Last Name"
-                className="rounded-lg bg-[#0B0D12] border border-white/15 px-3 py-1.5 text-xs text-white"
+                className="rounded-lg bg-[#0B0D12] border-transparent bg-white/[0.04] px-3 py-1.5 text-xs text-white"
               />
             </div>
             <div className="flex items-center gap-2">
@@ -341,7 +341,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl bg-white/5 border border-white/10 p-4 space-y-2">
+          <div className="rounded-xl surface-card p-4 space-y-2">
             <div className="text-xs font-bold text-slate-300">SKILL TREE UPGRADES (TAP TO SPEND SP)</div>
             <div className="grid grid-cols-2 gap-2 text-xs">
               {(['pace', 'dribbling', 'skills3d', 'hittingPower', 'dragFlick', 'deflection'] as const).map((k) => (
@@ -452,7 +452,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
             onChange={(e) =>
               onUpdateProgression({ ...progression, managerSeason: { ...ms, clubId: e.target.value } })
             }
-            className="rounded-lg bg-[#0B0D12] border border-white/15 px-3 py-2 text-xs text-white"
+            className="rounded-lg bg-[#0B0D12] border-transparent bg-white/[0.04] px-3 py-2 text-xs text-white"
           >
             {GHL_CLUBS.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
@@ -461,7 +461,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="md:col-span-2 max-h-64 overflow-y-auto stick-scroll rounded-xl border border-white/10 bg-white/5">
+          <div className="md:col-span-2 max-h-64 overflow-y-auto stick-scroll rounded-xl surface-card border-0">
             <table className="w-full text-left text-xs">
               <thead className="sticky top-0 bg-[#0B0D12] text-slate-400">
                 <tr>
@@ -498,7 +498,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
             </table>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-white/5 p-4 flex flex-col justify-between space-y-3">
+          <div className="rounded-xl surface-card border-0 p-4 flex flex-col justify-between space-y-3">
             <div>
               <div className="text-xs font-bold text-slate-300">TRAINING FOCUS</div>
               <div className="mt-2 grid grid-cols-2 gap-1.5">
@@ -582,7 +582,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white/5 border border-white/10 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl surface-card p-4">
           <div className="flex items-center gap-3">
             <TeamCrest team={nation} size={36} />
             <span className="font-display text-xl font-bold text-white">{nation.name}</span>
@@ -590,7 +590,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
             <select
               value={cupOpponent}
               onChange={(e) => setCupOpponent(e.target.value)}
-              className="rounded-lg bg-[#0B0D12] border border-white/15 px-3 py-1.5 text-xs text-white"
+              className="rounded-lg bg-[#0B0D12] border-transparent bg-white/[0.04] px-3 py-1.5 text-xs text-white"
             >
               {INTERNATIONAL_TEAMS.filter((t) => t.id !== cupNation).map((t) => (
                 <option key={t.id} value={t.id}>{t.name} ({t.rating})</option>
@@ -724,7 +724,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {ACADEMY_DRILLS.map((drill) => (
-          <div key={drill.id} className="rounded-xl border border-white/10 bg-white/5 p-4 flex flex-col justify-between gap-3">
+          <div key={drill.id} className="rounded-xl surface-card border-0 p-4 flex flex-col justify-between gap-3">
             <div>
               <div className="text-[11px] font-bold text-[#3DFFB8]">{drill.category.toUpperCase()}</div>
               <div className="font-display text-xl font-bold text-white mt-0.5">{drill.title}</div>
@@ -766,7 +766,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
         </h2>
       </div>
       {activeModal === 'online_pvp' ? (
-        <div className="rounded-xl border border-white/10 bg-white/5 p-5 space-y-4">
+        <div className="rounded-xl surface-card border-0 p-5 space-y-4">
           <div className="flex items-center gap-3 text-sm text-slate-200">
             <Wifi className="h-5 w-5 text-[#3DFFB8]" />
             <span>Ranked Matchmaking Interface · Clean Netcode Abstraction</span>
@@ -815,7 +815,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {progression.challenges.map((ch) => (
-            <div key={ch.id} className="rounded-xl border border-white/10 bg-white/5 p-4">
+            <div key={ch.id} className="rounded-xl surface-card border-0 p-4">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-[#3DFFB8]">{ch.cadence}</span>
                 <span className="font-mono-tabular text-slate-400">{ch.progress} / {ch.target}</span>
@@ -839,13 +839,13 @@ export const ModeModals: React.FC<ModeModalProps> = ({
         <h2 className="font-display text-3xl font-extrabold text-white">ACCESSIBILITY, CONTROLS & PERFORMANCE</h2>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-        <div className="space-y-3 rounded-xl bg-white/5 border border-white/10 p-4">
+        <div className="space-y-3 rounded-xl surface-card p-4">
           <div>
             <label className="text-slate-400 block mb-1">Graphics Quality Tier</label>
             <select
               value={settings.qualityTier}
               onChange={(e) => onUpdateSettings({ ...settings, qualityTier: e.target.value as QualityTier })}
-              className="w-full rounded-lg bg-[#0B0D12] border border-white/15 px-3 py-2 text-white"
+              className="w-full rounded-lg bg-[#0B0D12] border-transparent bg-white/[0.04] px-3 py-2 text-white"
             >
               <option value="Low">Low (30 fps Battery Saver)</option>
               <option value="Medium">Medium (60 fps Balanced)</option>
@@ -858,7 +858,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
             <select
               value={settings.assistLevel}
               onChange={(e) => onUpdateSettings({ ...settings, assistLevel: e.target.value as AssistLevel })}
-              className="w-full rounded-lg bg-[#0B0D12] border border-white/15 px-3 py-2 text-white"
+              className="w-full rounded-lg bg-[#0B0D12] border-transparent bg-white/[0.04] px-3 py-2 text-white"
             >
               <option value="Assisted">Assisted (Recommended)</option>
               <option value="Semi">Semi-Assisted</option>
@@ -870,7 +870,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
             <select
               value={settings.colorblindMode}
               onChange={(e) => onUpdateSettings({ ...settings, colorblindMode: e.target.value as ColorblindMode })}
-              className="w-full rounded-lg bg-[#0B0D12] border border-white/15 px-3 py-2 text-white"
+              className="w-full rounded-lg bg-[#0B0D12] border-transparent bg-white/[0.04] px-3 py-2 text-white"
             >
               <option value="None">Standard Broadcast</option>
               <option value="Protanopia">Protanopia High-Contrast</option>
@@ -880,7 +880,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
           </div>
         </div>
 
-        <div className="space-y-3 rounded-xl bg-white/5 border border-white/10 p-4">
+        <div className="space-y-3 rounded-xl surface-card p-4">
           {[
             { key: 'leftHandedLayout', label: 'Left-Handed Mirrored Touch Layout' },
             { key: 'oneButtonAssist', label: 'One-Button Assist Mode' },
@@ -936,7 +936,7 @@ export const ModeModals: React.FC<ModeModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-4">
-      <div className="relative w-full max-w-4xl max-h-[88vh] overflow-y-auto stick-scroll rounded-2xl bg-[#0B0D12] border border-white/15 p-6 shadow-2xl">
+      <div className="relative surface-glass w-full max-w-4xl max-h-[88vh] overflow-y-auto stick-scroll rounded-2xl p-6 shadow-2xl">
         <button
           onClick={closeWithTick}
           className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-slate-300 hover:text-white cursor-pointer"

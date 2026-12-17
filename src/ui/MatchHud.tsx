@@ -59,7 +59,6 @@ export const MatchHud: React.FC<MatchHudProps> = ({
   const awayTeam = getTeamById(config.awayTeamId);
   const [joyKnob, setJoyKnob] = useState({ x: 0, y: 0, active: false });
   const [exportStatus, setExportStatus] = useState<string | null>(null);
-  const [radarDots, setRadarDots] = useState<Array<{ x: number; z: number; side: 'home' | 'away'; controlled: boolean }>>([]);
   const joyCenterRef = useRef<{ x: number; y: number } | null>(null);
   const recordedFullTimeRef = useRef(false);
 
@@ -72,12 +71,6 @@ export const MatchHud: React.FC<MatchHudProps> = ({
       recordedFullTimeRef.current = false;
     }
   }, [snapshot, onMatchFinishRecord]);
-
-  // Update mini-radar dots smoothly
-  useEffect(() => {
-    if (!settings.showMiniRadar || !simRef.current) return;
-    setRadarDots(simRef.current.getRadarPositions());
-  }, [snapshot.clockSec, snapshot.ballSpeedKmh, settings.showMiniRadar, simRef]);
 
   // Keyboard controls (1P & Local 2P)
   useEffect(() => {
@@ -218,43 +211,60 @@ export const MatchHud: React.FC<MatchHudProps> = ({
     <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-3 sm:p-5">
       {/* TOP BAR: Controls (Left) + Broadcast Scorebug (Center) + Referral & Camera (Right) */}
       <div className="flex items-start justify-between gap-4">
-        <div className="pointer-events-auto flex items-center gap-2">
-          <button
-            onClick={onTogglePause}
-            className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0B0D12]/90 border border-white/15 text-white hover:border-[#3DFFB8] transition-colors cursor-pointer"
-            title="Pause (Esc)"
-          >
-            {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-          </button>
-          <button
-            onClick={onCycleCamera}
-            className="flex h-10 items-center gap-2 rounded-lg bg-[#0B0D12]/90 border border-white/15 px-3 text-xs font-semibold text-slate-200 hover:border-[#3DFFB8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Camera className="h-3.5 w-3.5 text-[#3DFFB8]" />
-            <span>{CAMERA_LABELS[settings.cameraMode]}</span>
-          </button>
+        <div className="pointer-events-auto flex flex-col items-start gap-2">
+          <div className="flex items-center gap-2">
+            <button
+              onClick={onTogglePause}
+              className="surface-glass flex h-10 w-10 items-center justify-center rounded-xl text-white hover:brightness-125 transition-all cursor-pointer"
+              title="Pause (Esc)"
+            >
+              {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+            </button>
+            <button
+              onClick={onCycleCamera}
+              className="surface-glass flex h-10 items-center gap-2 rounded-xl px-3.5 text-xs font-semibold text-slate-200 hover:brightness-125 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Camera className="h-3.5 w-3.5 text-[#3DFFB8]" />
+              <span>{CAMERA_LABELS[settings.cameraMode]}</span>
+            </button>
+          </div>
+          {snapshot.lastCallBanner &&
+            !snapshot.lastCallBanner.title.startsWith('GOAL') &&
+            snapshot.lastCallBanner.title !== 'FULL TIME' && (
+              <div className="surface-glass rounded-lg px-3 py-1.5 text-left max-w-[240px]">
+                <div
+                  className="font-display text-xs font-bold tracking-wide"
+                  style={{ color: snapshot.lastCallBanner.accent }}
+                >
+                  {snapshot.lastCallBanner.title}
+                </div>
+                <div className="text-[11px] text-slate-300 leading-tight mt-0.5">
+                  {snapshot.lastCallBanner.subtitle}
+                </div>
+              </div>
+            )}
         </div>
 
         {/* TV BROADCAST SCOREBUG */}
         <div className="pointer-events-auto flex flex-col items-center">
-          <div className="flex items-center overflow-hidden rounded-lg bg-[#0B0D12]/92 border border-white/15 shadow-2xl">
-            <div className="flex items-center gap-2 px-3 py-1.5" style={{ borderBottom: `3px solid ${homeTeam.kit.primary}` }}>
+          <div className="surface-glass flex items-center overflow-hidden rounded-xl shadow-2xl">
+            <div className="flex items-center gap-2 px-3.5 py-1.5" style={{ borderBottom: `3px solid ${homeTeam.kit.primary}` }}>
               <TeamCrest team={homeTeam} size={24} />
-              <span className="font-display text-lg font-bold tracking-wider text-white">{homeTeam.shortName}</span>
+              <span className="font-display text-lg font-bold text-white">{homeTeam.shortName}</span>
             </div>
 
-            <div className="flex items-center gap-2 bg-white/10 px-3.5 py-1.5 font-display text-2xl font-extrabold tabular-nums text-white">
+            <div className="flex items-center gap-2 bg-white/8 px-3.5 py-1.5 font-display text-2xl font-extrabold tabular-nums text-white">
               <span>{snapshot.homeScore}</span>
               <span className="text-slate-400 text-lg">-</span>
               <span>{snapshot.awayScore}</span>
             </div>
 
-            <div className="flex items-center gap-2 px-3 py-1.5" style={{ borderBottom: `3px solid ${awayTeam.kit.primary}` }}>
-              <span className="font-display text-lg font-bold tracking-wider text-white">{awayTeam.shortName}</span>
+            <div className="flex items-center gap-2 px-3.5 py-1.5" style={{ borderBottom: `3px solid ${awayTeam.kit.primary}` }}>
+              <span className="font-display text-lg font-bold text-white">{awayTeam.shortName}</span>
               <TeamCrest team={awayTeam} size={24} />
             </div>
 
-            <div className="flex items-center gap-2.5 border-l border-white/15 bg-black/40 px-3.5 py-1.5 font-mono-tabular text-xs font-bold text-[#3DFFB8]">
+            <div className="flex items-center gap-2.5 bg-black/45 px-3.5 py-1.5 font-mono-tabular text-xs font-bold text-[#3DFFB8]">
               {config.mode === 'shootout_arena' ? (
                 <span>SO R{snapshot.shootoutRound} · {snapshot.shootoutTimerSec.toFixed(1)}s</span>
               ) : (
@@ -266,26 +276,13 @@ export const MatchHud: React.FC<MatchHudProps> = ({
             </div>
           </div>
 
-          {/* Sin-Bin & Referrals subtle text bar (zero pills) */}
-          <div className="mt-1 flex items-center gap-3 text-[11px] font-medium text-slate-300 bg-[#0B0D12]/80 px-2.5 py-0.5 rounded">
-            <span>{config.format === 'hockey5s' ? 'HOCKEY5s' : '11v11'}</span>
-            <span aria-hidden="true">·</span>
-            <span>Ref: {snapshot.homeReferrals}/{snapshot.awayReferrals}</span>
-            {snapshot.controlledInCircle && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="text-[#3DFFB8] font-bold">IN CIRCLE</span>
-              </>
-            )}
-            {snapshot.sinBins.length > 0 && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="text-amber-400 font-mono-tabular">
-                  SIN-BIN: {snapshot.sinBins.map((s) => `${s.playerName} (${Math.ceil(s.remainingSec)}s)`).join(', ')}
-                </span>
-              </>
-            )}
-          </div>
+          {snapshot.sinBins.length > 0 && (
+            <div className="mt-1 flex items-center gap-2 text-[11px] font-medium bg-[#0B0D12]/80 px-2.5 py-0.5 rounded">
+              <span className="text-amber-400 font-mono-tabular">
+                SIN-BIN: {snapshot.sinBins.map((s) => `${s.playerName} (${Math.ceil(s.remainingSec)}s)`).join(', ')}
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Right Actions: Video Referral & Clip Export */}
@@ -293,7 +290,7 @@ export const MatchHud: React.FC<MatchHudProps> = ({
           {config.ruleSet.enableVideoReferral && snapshot.homeReferrals > 0 && (
             <button
               onClick={() => simRef.current?.requestVideoReferral('home')}
-              className="flex h-10 items-center gap-1.5 rounded-lg bg-[#0B0D12]/90 border border-white/15 px-3 text-xs font-semibold text-amber-300 hover:border-amber-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="surface-glass flex h-10 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold text-amber-300 hover:brightness-125 transition-all whitespace-nowrap shrink-0 cursor-pointer"
               title="Request FIH Video Referral"
             >
               <ShieldAlert className="h-3.5 w-3.5" />
@@ -302,7 +299,7 @@ export const MatchHud: React.FC<MatchHudProps> = ({
           )}
           <button
             onClick={() => handleExportClip('9:16')}
-            className="flex h-10 items-center gap-1.5 rounded-lg bg-[#0B0D12]/90 border border-white/15 px-3 text-xs font-semibold text-slate-200 hover:border-[#3DFFB8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="surface-glass flex h-10 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold text-slate-200 hover:brightness-125 transition-all whitespace-nowrap shrink-0 cursor-pointer"
             title="Export 9:16 Social Clip"
           >
             <Video className="h-3.5 w-3.5 text-[#3DFFB8]" />
@@ -314,7 +311,7 @@ export const MatchHud: React.FC<MatchHudProps> = ({
       {/* CENTER OVERLAYS: Academy Prompt / Penalty Corner Prompt / Event Callout / Video Referral */}
       <div className="flex flex-col items-center justify-center gap-3 my-auto">
         {snapshot.academyPrompt && (
-          <div className="rounded-lg bg-[#0B0D12]/90 border border-[#3DFFB8]/40 px-4 py-2 text-center max-w-lg">
+          <div className="surface-glass rounded-xl px-5 py-2.5 text-center max-w-lg">
             <div className="text-xs font-bold text-[#3DFFB8]">
               SKILL ACADEMY · SCORE {snapshot.academyScore ?? 0} / {snapshot.academyTarget ?? 3}
             </div>
@@ -323,30 +320,31 @@ export const MatchHud: React.FC<MatchHudProps> = ({
         )}
 
         {snapshot.pcPhaseLabel && (
-          <div className="rounded-lg bg-[#0B0D12]/92 border border-amber-400/50 px-5 py-2 text-center">
+          <div className="surface-glass rounded-xl px-5 py-2 text-center">
             <div className="font-display text-xl font-bold tracking-wide text-amber-300">
               PENALTY CORNER · {snapshot.pcPhaseLabel}
             </div>
           </div>
         )}
 
-        {snapshot.lastCallBanner && (
-          <div
-            className="rounded-lg bg-[#0B0D12]/92 border px-5 py-2.5 text-center shadow-xl"
-            style={{ borderColor: snapshot.lastCallBanner.accent }}
-          >
+        {snapshot.lastCallBanner &&
+          (snapshot.lastCallBanner.title.startsWith('GOAL') || snapshot.lastCallBanner.title === 'FULL TIME') && (
             <div
-              className="font-display text-2xl font-extrabold tracking-wide"
-              style={{ color: snapshot.lastCallBanner.accent }}
+              className="surface-glass rounded-xl px-6 py-3 text-center"
+              style={{ boxShadow: `0 16px 36px rgba(0,0,0,0.6), inset 0 2px 0 ${snapshot.lastCallBanner.accent}` }}
             >
-              {snapshot.lastCallBanner.title}
+              <div
+                className="font-display text-2xl font-extrabold tracking-wide"
+                style={{ color: snapshot.lastCallBanner.accent }}
+              >
+                {snapshot.lastCallBanner.title}
+              </div>
+              <div className="text-xs text-slate-200 mt-0.5">{snapshot.lastCallBanner.subtitle}</div>
             </div>
-            <div className="text-xs text-slate-200 mt-0.5">{snapshot.lastCallBanner.subtitle}</div>
-          </div>
-        )}
+          )}
 
         {snapshot.referralResult && (
-          <div className="rounded-xl bg-[#0B0D12]/95 border border-white/20 px-6 py-4 text-center max-w-md shadow-2xl">
+          <div className="surface-glass rounded-2xl px-6 py-4 text-center max-w-md shadow-2xl">
             <div className="text-xs font-bold text-slate-400">FIH VIDEO REFERRAL · SLOW-MO REVIEW</div>
             <div
               className={`font-display text-4xl font-extrabold mt-1 ${
@@ -362,9 +360,9 @@ export const MatchHud: React.FC<MatchHudProps> = ({
 
         {/* PAUSE MODAL */}
         {paused && snapshot.phase !== 'FullTime' && (
-          <div className="pointer-events-auto w-full max-w-md rounded-xl bg-[#0B0D12]/95 border border-white/15 p-6 shadow-2xl">
+          <div className="pointer-events-auto surface-glass w-full max-w-md rounded-2xl p-6 shadow-2xl">
             <h2 className="font-display text-3xl font-extrabold text-white">MATCH PAUSED</h2>
-            <div className="mt-3 grid grid-cols-2 gap-3 text-xs text-slate-300 border-y border-white/10 py-3">
+            <div className="mt-3 grid grid-cols-2 gap-3 text-xs text-slate-300 bg-white/[0.03] rounded-xl p-3">
               <div>Possession: <span className="font-mono-tabular text-white font-bold">{homePossPct}% - {100 - homePossPct}%</span></div>
               <div>Shots: <span className="font-mono-tabular text-white font-bold">{snapshot.stats.homeShots} - {snapshot.stats.awayShots}</span></div>
               <div>Circle Entries: <span className="font-mono-tabular text-white font-bold">{snapshot.stats.homeCircleEntries} - {snapshot.stats.awayCircleEntries}</span></div>
@@ -373,19 +371,19 @@ export const MatchHud: React.FC<MatchHudProps> = ({
             <div className="mt-4 flex flex-col gap-2">
               <button
                 onClick={onTogglePause}
-                className="w-full rounded-lg bg-[#3DFFB8] py-2.5 text-sm font-bold text-[#0B0D12] hover:opacity-90 cursor-pointer"
+                className="w-full rounded-xl bg-[#3DFFB8] py-2.5 text-sm font-bold text-[#080A0F] hover:opacity-90 cursor-pointer"
               >
                 Resume Match
               </button>
               <button
                 onClick={() => simRef.current?.startPenaltyCorner('home')}
-                className="w-full rounded-lg bg-white/10 py-2 text-xs font-semibold text-white hover:bg-white/15 cursor-pointer"
+                className="w-full rounded-xl bg-white/10 py-2 text-xs font-semibold text-white hover:bg-white/15 cursor-pointer"
               >
                 Practice Penalty Corner Now
               </button>
               <button
                 onClick={onExitMatch}
-                className="w-full rounded-lg bg-rose-500/20 border border-rose-500/40 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/30 cursor-pointer"
+                className="w-full rounded-xl bg-rose-500/20 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/30 cursor-pointer"
               >
                 Quit to Hub
               </button>
@@ -395,7 +393,7 @@ export const MatchHud: React.FC<MatchHudProps> = ({
 
         {/* FULL TIME BROADCAST SUMMARY & CLIP EXPORT */}
         {snapshot.phase === 'FullTime' && (
-          <div className="pointer-events-auto w-full max-w-lg rounded-xl bg-[#0B0D12]/95 border border-white/20 p-6 shadow-2xl">
+          <div className="pointer-events-auto surface-glass w-full max-w-lg rounded-2xl p-6 shadow-2xl">
             <div className="text-xs font-bold text-[#3DFFB8]">FULL TIME BROADCAST SUMMARY</div>
             <div className="mt-2 flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -479,9 +477,9 @@ export const MatchHud: React.FC<MatchHudProps> = ({
             onPointerMove={handleJoyMove}
             onPointerUp={handleJoyEnd}
             onPointerCancel={handleJoyEnd}
-            className="relative flex h-28 w-28 items-center justify-center rounded-full border border-white/20 bg-[#0B0D12]/70 touch-none cursor-grab active:cursor-grabbing"
+            className="surface-glass relative flex h-28 w-28 items-center justify-center rounded-full touch-none cursor-grab active:cursor-grabbing"
           >
-            <div className="h-16 w-16 rounded-full border border-white/10" />
+            <div className="h-14 w-14 rounded-full bg-white/5" />
             <div
               className="absolute h-11 w-11 rounded-full bg-[#3DFFB8] shadow-lg transition-transform duration-75"
               style={{
@@ -489,45 +487,12 @@ export const MatchHud: React.FC<MatchHudProps> = ({
               }}
             />
           </div>
-          <div className="text-[11px] font-medium text-slate-300 bg-[#0B0D12]/80 px-2.5 py-1 rounded">
+          <div className="surface-glass text-[11px] font-medium text-slate-200 px-3 py-1 rounded-lg">
             #{snapshot.controlledPlayerNumber} {snapshot.controlledPlayerName} · {snapshot.controlledPlayerStamina}% STM
           </div>
         </div>
 
-        {/* Center: Commentary Subtitle + Optional Mini-Radar */}
-        <div className="hidden md:flex flex-col items-center gap-2 max-w-md">
-          {settings.subtitles && (
-            <div className="rounded-lg bg-[#0B0D12]/85 border border-white/10 px-3.5 py-1.5 text-center text-xs text-slate-200">
-              {snapshot.commentaryLine}
-            </div>
-          )}
-          {settings.showMiniRadar && (
-            <div className="relative h-20 w-36 rounded border border-white/20 bg-[#0E4DA4]/75 overflow-hidden">
-              <div className="absolute inset-y-0 left-1/2 w-px bg-white/30" />
-              <div className="absolute inset-y-3 left-0 w-4 rounded-r-full border border-white/30" />
-              <div className="absolute inset-y-3 right-0 w-4 rounded-l-full border border-white/30" />
-              {radarDots.map((dot, idx) => (
-                <div
-                  key={idx}
-                  className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full"
-                  style={{
-                    left: `${50 + dot.x * 46}%`,
-                    top: `${50 + dot.z * 44}%`,
-                    backgroundColor: dot.controlled
-                      ? '#3DFFB8'
-                      : dot.side === 'home'
-                      ? homeTeam.kit.primary
-                      : awayTeam.kit.primary,
-                    border: dot.controlled ? '1.5px solid #FFFFFF' : 'none',
-                  }}
-                />
-              ))}
-            </div>
-          )}
-          <div className="text-[10px] text-slate-400">
-            WASD Move · Shift Sprint · Space Pass · E Shoot · Q 3D Skill · R Aerial · F Tackle · Tab Switch
-          </div>
-        </div>
+        {/* Bottom-center kept clear for unobstructed pitch visibility */}
 
         {/* Right Thumb: Contextual Action Cluster */}
         <div className="pointer-events-auto flex items-end gap-2.5">
@@ -542,7 +507,7 @@ export const MatchHud: React.FC<MatchHudProps> = ({
                 inputRef.current.shootHeld = false;
                 inputRef.current.passHeld = false;
               }}
-              className="flex h-20 w-20 items-center justify-center rounded-full bg-[#3DFFB8] text-[#0B0D12] font-display text-xl font-extrabold shadow-xl cursor-pointer"
+              className="flex h-20 w-20 items-center justify-center rounded-full bg-[#3DFFB8] text-[#080A0F] font-display text-xl font-extrabold shadow-xl cursor-pointer"
             >
               PLAY
             </button>
@@ -553,7 +518,7 @@ export const MatchHud: React.FC<MatchHudProps> = ({
                   soundEngine.unlock();
                   inputRef.current.skillPressed = true;
                 }}
-                className="flex h-12 w-16 items-center justify-center rounded-xl bg-[#0B0D12]/88 border border-white/20 text-xs font-bold text-sky-300 active:scale-95 cursor-pointer"
+                className="surface-card flex h-12 w-16 items-center justify-center rounded-xl text-xs font-bold text-sky-300 active:scale-95 cursor-pointer"
               >
                 3D SKILL
               </button>
@@ -562,7 +527,7 @@ export const MatchHud: React.FC<MatchHudProps> = ({
                   soundEngine.unlock();
                   inputRef.current.aerialPressed = true;
                 }}
-                className="flex h-12 w-16 items-center justify-center rounded-xl bg-[#0B0D12]/88 border border-white/20 text-xs font-bold text-amber-300 active:scale-95 cursor-pointer"
+                className="surface-card flex h-12 w-16 items-center justify-center rounded-xl text-xs font-bold text-amber-300 active:scale-95 cursor-pointer"
               >
                 AERIAL
               </button>
@@ -575,7 +540,7 @@ export const MatchHud: React.FC<MatchHudProps> = ({
                 onPointerUp={() => {
                   inputRef.current.passHeld = false;
                 }}
-                className="flex h-14 w-16 items-center justify-center rounded-xl bg-[#0B0D12]/90 border border-white/25 text-xs font-extrabold text-white active:scale-95 cursor-pointer"
+                className="surface-card flex h-14 w-16 items-center justify-center rounded-xl text-xs font-extrabold text-white active:scale-95 cursor-pointer"
               >
                 PASS / SW
               </button>
@@ -588,7 +553,7 @@ export const MatchHud: React.FC<MatchHudProps> = ({
                 onPointerUp={() => {
                   inputRef.current.shootHeld = false;
                 }}
-                className="relative flex h-14 w-16 items-center justify-center rounded-xl bg-[#3DFFB8] text-xs font-extrabold text-[#0B0D12] active:scale-95 cursor-pointer overflow-hidden"
+                className="relative flex h-14 w-16 items-center justify-center rounded-xl bg-[#3DFFB8] text-xs font-extrabold text-[#080A0F] shadow-lg active:scale-95 cursor-pointer overflow-hidden"
               >
                 {snapshot.shotCharge > 0 && (
                   <div

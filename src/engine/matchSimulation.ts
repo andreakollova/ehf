@@ -6,6 +6,7 @@ import type {
   BallState,
   CardType,
   DifficultyLevel,
+  KitColors,
   MatchConfig,
   MatchEventLog,
   MatchHudSnapshot,
@@ -19,7 +20,13 @@ import type {
 import { getPlayerById, getTeamRoster } from '../data/players';
 import { getTeamById } from '../data/teams';
 import { CameraDirector } from './cameraDirector';
-import { animatePlayerRig, type ArticulatedPlayerRig, buildPlayerRig } from './playerMesh';
+import { preloadSportsmanLibrary } from './modelLibrary';
+import {
+  animatePlayerRig,
+  type ArticulatedPlayerRig,
+  buildPlayerRig,
+  upgradeRigToSportsmanModel,
+} from './playerMesh';
 import { ReplayBuffer, type ReplayFrame } from './replaySystem';
 import { evaluateFoulConsequence, isInsideShootingCircle } from './rulesEngine';
 import { buildStadiumScene, type StadiumResources } from './stadiumBuilder';
@@ -44,6 +51,7 @@ export interface SimPlayer {
   skillAnimTimer: number;
   sinBinRemaining: number;
   redCarded: boolean;
+  kit: KitColors;
   rig: ArticulatedPlayerRig;
 }
 
@@ -182,6 +190,7 @@ export class MatchSimulation {
   private _dummy = new THREE.Object3D();
   private _mat4 = new THREE.Matrix4();
   private isHubMode: boolean;
+  private disposed = false;
 
   constructor(
     config: MatchConfig,
@@ -306,9 +315,15 @@ export class MatchSimulation {
     this.ballTrailLine.frustumCulled = false;
     this.scene.add(this.ballTrailLine);
 
-    // Spawn Players
+    // Spawn Players (procedural instant rigs -> upgrade to MakeHuman GLB + Quaternius UAL animations)
     this.spawnTeams();
     this.setupInitialModeState();
+    void preloadSportsmanLibrary().then((lib) => {
+      if (!lib || this.disposed) return;
+      for (const p of this.players) {
+        upgradeRigToSportsmanModel(p.rig, p.profile, p.kit, lib);
+      }
+    });
 
     // Prime camera
     this.cameraDirector.reset(
@@ -382,6 +397,7 @@ export class MatchSimulation {
           skillAnimTimer: 0,
           sinBinRemaining: 0,
           redCarded: false,
+          kit,
           rig,
         });
       });
@@ -810,6 +826,7 @@ export class MatchSimulation {
         staminaRatio: 1,
         isControlled: idx === this.controlledHomeIdx,
         time: this.simTime,
+        dt,
       });
     });
 
@@ -831,17 +848,23 @@ export class MatchSimulation {
   private updateStadiumVisuals(dt: number) {
     this.stadium.ledTexture.offset.x += dt * 0.08;
 
-    // Animate GPU-instanced crowd bounce
+    // Animate GPU-instanced crowd bounce (torsos + heads in sync)
     const bounceSpeed = 3.5 + this.crowdExcitement * 7.5;
     const bounceAmp = 0.04 + this.crowdExcitement * 0.28;
     const count = this.stadium.crowdMesh.count;
     for (let i = 0; i < count; i++) {
-      this._mat4.copy(this.stadium.crowdBaseMatrices[i]);
       const dy = Math.abs(Math.sin(this.simTime * bounceSpeed + i * 0.7)) * bounceAmp;
+
+      this._mat4.copy(this.stadium.crowdBaseMatrices[i]);
       this._mat4.elements[13] = this.stadium.crowdBaseY[i] + dy;
       this.stadium.crowdMesh.setMatrixAt(i, this._mat4);
+
+      this._mat4.copy(this.stadium.crowdHeadBaseMatrices[i]);
+      this._mat4.elements[13] = this.stadium.crowdHeadBaseY[i] + dy;
+      this.stadium.crowdHeadMesh.setMatrixAt(i, this._mat4);
     }
     this.stadium.crowdMesh.instanceMatrix.needsUpdate = true;
+    this.stadium.crowdHeadMesh.instanceMatrix.needsUpdate = true;
   }
 
   private updateReplayPlayback(dt: number) {
@@ -873,6 +896,7 @@ export class MatchSimulation {
             staminaRatio: p.stamina / 100,
             isControlled: idx === this.controlledHomeIdx,
             time: this.simTime * 0.5,
+            dt: dt * 0.5,
           });
         });
       }
@@ -1182,14 +1206,20 @@ export class MatchSimulation {
       p.z = THREE.MathUtils.clamp(p.z + p.vz * dt, -halfW - 1.5, halfW + 1.5);
 
       const spd = Math.hypot(p.vx, p.vz);
+      let turnBank = 0;
       if (spd > 0.4) {
         const desiredRot = Math.atan2(p.vx, p.vz);
-        // Smooth angular turn
+        // Smooth angular turn + banking lean
         let diff = desiredRot - p.rotY;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
         p.rotY += diff * Math.min(1, dt * 12);
+        turnBank = -diff * 0.18 * Math.min(1, spd / 6);
       }
+
+      let headLookYaw = Math.atan2(this.ballX - p.x, this.ballZ - p.z) - p.rotY;
+      while (headLookYaw > Math.PI) headLookYaw -= Math.PI * 2;
+      while (headLookYaw < -Math.PI) headLookYaw += Math.PI * 2;
 
       // Sync 3D mesh + procedural locomotion
       p.rig.root.position.set(p.x, 0, p.z);
@@ -1204,6 +1234,9 @@ export class MatchSimulation {
         staminaRatio: p.stamina / 100,
         isControlled: isUserHome,
         time: this.simTime + i * 0.37,
+        dt,
+        turnBank,
+        headLookYaw,
       });
 
       // Check circle entry stat
@@ -1465,7 +1498,6 @@ export class MatchSimulation {
         this.crowdExcitement = Math.min(1, this.crowdExcitement + 0.65);
         soundEngine.playStickImpact('slap', 0.9, false);
         soundEngine.pulseCrowd(0.65, 1.5);
-        this.setBanner('GK SAVE!', `${p.profile.lastName} denies with the kicker!`, '#38BDF8');
         this.setCommentary(`Brilliant split save by ${p.profile.lastName}! The crowd gasps!`);
         this.addEvent('save', p.teamSide, p.profile.lastName, 'Kicker Save');
         if (this.phase === 'Shootout') {
@@ -1586,7 +1618,6 @@ export class MatchSimulation {
       this.ballVx = -this.ballVx * TUNABLE_FEEL.postRestitution;
       this.ballVz = -this.ballVz * TUNABLE_FEEL.postRestitution;
       soundEngine.playPostClang();
-      this.setBanner('OFF THE POST!', 'So close! Rebounds off the woodwork!', '#FACC15');
       return;
     }
 
@@ -1643,7 +1674,7 @@ export class MatchSimulation {
     this.ballOwnerIdx = this.players.indexOf(taker);
     this.ballState = 'Controlled';
     if (side === 'home') this.controlledHomeIdx = this.ballOwnerIdx;
-    this.setBanner(label.toUpperCase(), `${taker.profile.lastName} takes the quick self-pass`, '#38BDF8');
+    this.setCommentary(`${label}: ${taker.profile.lastName} takes the quick self-pass.`);
   }
 
   private handleFoul(
@@ -1820,9 +1851,6 @@ export class MatchSimulation {
 
     if (move === 'lift_3d') {
       this.userSkillFrequency.lift++;
-      this.setBanner('3D SKILL LIFT!', `${player.profile.lastName} pops it over the stick!`, '#3DFFB8');
-    } else if (move === 'v_drag') {
-      this.setBanner('V-DRAG!', `${player.profile.lastName} pulls away from pressure`, '#38BDF8');
     }
 
     // Burst forward / lateral jink
@@ -2035,8 +2063,12 @@ export class MatchSimulation {
   }
 
   public dispose() {
+    this.disposed = true;
     this.stadium.disposables.forEach((d) => d.dispose());
-    this.players.forEach((p) => p.rig.disposables.forEach((d) => d.dispose()));
+    this.players.forEach((p) => {
+      p.rig.mixer?.stopAllAction();
+      p.rig.disposables.forEach((d) => d.dispose());
+    });
     this.turfSpray.dispose();
     this.rainPool?.dispose();
     this.ballMesh.geometry.dispose();

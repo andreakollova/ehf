@@ -347,12 +347,12 @@ export default function App() {
           {/* Hero Identity (Left-aligned, leaving center 3D warming-up player unobstructed) */}
           <div className="max-w-lg my-auto pointer-events-none">
             <div className="text-xs font-semibold text-[#3DFFB8] tracking-wide">
-              GLOBAL HOCKEY LEAGUE · FIH SIMULATION
+              Global Hockey League · FIH Simulation
             </div>
-            <h1 className="font-display text-5xl sm:text-6xl font-extrabold text-white leading-[0.95] mt-2 text-balance">
-              THE FASTEST TEAM SPORT ON TURF.
+            <h1 className="font-display text-5xl sm:text-6xl font-extrabold text-white leading-[0.98] mt-2 text-balance">
+              The fastest team sport on turf.
             </h1>
-            <p className="text-sm text-slate-300 mt-3 max-w-md">
+            <p className="text-sm text-slate-300 mt-3 max-w-md leading-relaxed">
               Master drag flicks, 3D lifts, and split-second circle deflections across 40 clubs and nations.
             </p>
           </div>
@@ -361,7 +361,7 @@ export default function App() {
           <div className="pointer-events-auto flex flex-col gap-2.5">
             <div className="flex items-center justify-between">
               <div className="text-xs text-slate-400">
-                Select Mode · Touch Joystick + Keyboard (WASD, Space, E, Q, F) + Gamepad Ready
+                Select Mode
               </div>
               <button
                 onClick={() => setActiveModal('settings')}
@@ -371,7 +371,7 @@ export default function App() {
                 <span>Settings</span>
               </button>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
               {modeCards.map((m) => (
                 <button
                   key={m.id}
@@ -395,21 +395,21 @@ export default function App() {
                       setActiveModal(m.id);
                     }
                   }}
-                  className={`group flex flex-col justify-between rounded-xl border p-3 text-left transition-transform hover:-translate-y-0.5 cursor-pointer ${
+                  className={`group flex flex-col justify-between rounded-2xl p-3.5 text-left transition-transform hover:-translate-y-0.5 cursor-pointer ${
                     m.accent
-                      ? 'bg-[#3DFFB8] border-[#3DFFB8] text-[#0B0D12]'
-                      : 'bg-[#0B0D12]/90 border-white/15 text-white hover:border-[#3DFFB8]/60'
+                      ? 'bg-[#3DFFB8] text-[#080A0F] shadow-xl'
+                      : 'surface-card text-white hover:brightness-110'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className={m.accent ? 'text-[#0B0D12]' : 'text-[#3DFFB8]'}>{m.icon}</span>
-                    <Trophy className={`h-3 w-3 opacity-0 group-hover:opacity-60 transition-opacity`} />
+                    <span className={m.accent ? 'text-[#080A0F]' : 'text-[#3DFFB8]'}>{m.icon}</span>
+                    <Trophy className="h-3 w-3 opacity-0 group-hover:opacity-60 transition-opacity" />
                   </div>
-                  <div className="mt-2">
-                    <div className="font-display text-lg font-bold leading-tight whitespace-nowrap truncate">
+                  <div className="mt-2.5">
+                    <div className="font-display text-base font-bold leading-tight whitespace-nowrap truncate">
                       {m.title}
                     </div>
-                    <div className={`text-[11px] truncate ${m.accent ? 'text-[#0B0D12]/80 font-medium' : 'text-slate-400'}`}>
+                    <div className={`text-[11px] truncate mt-0.5 ${m.accent ? 'text-[#080A0F]/80 font-medium' : 'text-slate-400'}`}>
                       {m.subtitle}
                     </div>
                   </div>
